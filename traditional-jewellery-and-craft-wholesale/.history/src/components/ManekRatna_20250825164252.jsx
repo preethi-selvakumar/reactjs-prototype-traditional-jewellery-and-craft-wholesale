@@ -1,0 +1,81 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+
+import kundanLongNecklace from '../assets/images/necklace_pearl.jpg';
+import kundanPinkNecklace from '../assets/images/bridal-img-3.jpg';
+import highGoldEarrings from '../assets/images/high_gold_earrings.jpg';
+
+const ManekRatna = () => {
+    // Product data for the three items in the image.
+    const products = [
+        {
+            id: 1,
+            image: kundanLongNecklace,
+            name: 'Kundan Jewellery High Gold Pol...',
+            path: '/product/1' // Link to product details page.
+        },
+        {
+            id: 2,
+            image: kundanPinkNecklace,
+            name: 'Kundan Jewellery High Gold Pol...',
+            path: '/product/2' 
+        },
+        {
+            id: 3,
+            image: highGoldEarrings,
+            name: 'Kundan Jewellery High Gold Pol...',
+            path: '/product/3' 
+        },
+    ];
+
+    return (
+        <div className="new-arrivals-container">
+            <h1 className="manek-ratna-title">MANEK RATNA ARTIFICIAL JEWELLERY</h1>
+            <div className="dj-divider">
+                <span className="dj-line left"></span>
+                <span className="dj-dot"></span>
+                <span className="dj-line right"></span>
+            </div>
+            <div className="new-arrivals-product-grid">
+                {products.map((product) => (
+                    <Link to={product.path} key={product.id} className="new-arrivals-product-card-link">
+                        <div className="new-arrivals-product-card">
+                            <div className="new-arrivals-product-image-wrapper">
+                                <img
+                                    src={product.image}
+                                    alt={product.name}
+                                    className="new-arrivals-product-image"
+                                    onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/400x400/CCCCCC/000?text=No+Image'; }}
+                                />
+                            </div>
+                            <p className="new-arrivals-product-name">
+                                {product.name}
+                            </p>
+
+                            <button className="manek-ratna-login-btn">
+                                Login to see price
+                            </button>
+
+                            <div className="new-arrivals-product-buttons">
+                                <button
+                                    className="new-arrivals-add-to-cart-btn"
+                                    onClick={(e) => e.preventDefault()} 
+                                >
+                                    add to cart
+                                </button>
+                                <button
+                                    className="new-arrivals-bulk-order-btn"
+                                    onClick={(e) => e.preventDefault()} 
+                                >
+                                    bulk order
+                                </button>
+                            </div>
+                        </div>
+                    </Link>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+export default ManekRatna;

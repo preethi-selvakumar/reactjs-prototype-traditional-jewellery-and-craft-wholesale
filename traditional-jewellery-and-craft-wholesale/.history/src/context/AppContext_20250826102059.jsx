@@ -1,0 +1,161 @@
+import React, { createContext, useContext, useReducer, useEffect, useState } from 'react';
+
+const AppContext = createContext();
+
+const cartReducer = (state, action) => {
+    switch (action.type) {
+        case 'ADD_ITEM':
+            const existingItem = state.find((item) => item.id === action.payload.id);
+            if (existingItem) {
+                return state.map((item) =>
+                    item.id === action.payload.id
+                        ? { ...item, quantity: item.quantity + 1 }
+                        : item
+                );
+            }
+            return [...state, { ...action.payload, quantity: 1 }];
+        case 'SET_CART':
+            return action.payload;
+
+        case 'UPDATE_QUANTITY':
+            return state.map(item =>
+                item.id === action.payload.id ? { ...item, quantity: action.payload.quantity } : item
+            );
+
+        case 'REMOVE_ITEM':
+            return state.filter(item => item.id !== action.payload.id);
+
+        case 'CLEAR_CART':
+            return []; // Return an empty array to clear the cart
+
+        default:
+            return state;
+    }
+};
+
+export const AppProvider = ({ children }) => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [cartItems, dispatch] = useReducer(
+        cartReducer,
+        [],
+        (initialState) => {
+            try {
+                const storedCartItems = localStorage.getItem('cartItems');
+                return storedCartItems ? JSON.parse(storedCartItems) : initialState;
+            } catch (error) {
+                console.error("Failed to load cart from localStorage", error);
+                return initialState;
+            }
+        }
+    );
+
+    // New states for user authentication
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [registeredUsers, setRegisteredUsers] = useState(() => {
+        try {
+            const storedUsers = localStorage.getItem('registeredUsers');
+            return storedUsers ? JSON.parse(storedUsers) : [];
+        } catch (error) {
+            console.error("Failed to load users from localStorage", error);
+            return [];
+        }
+    });
+
+    // --- New States for Jewelry Filters ---
+    const [selectedAvailability, setSelectedAvailability] = useState([]);
+    const [selectedTags, setSelectedTags] = useState([]);
+    const [selectedColors, setSelectedColors] = useState([]);
+    const [selectedPlatings, setSelectedPlatings] = useState([]);
+    // --- End of New States ---
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        } catch (error) {
+            console.error("Failed to save cart to localStorage", error);
+        }
+    }, [cartItems]);
+
+    // Save registered users to localStorage whenever the state changes
+    useEffect(() => {
+        try {
+            localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+        } catch (error) {
+            console.error("Failed to save users to localStorage", error);
+        }
+    }, [registeredUsers]);
+
+    // Function to register a new user
+    const registerUser = (email, password) => {
+        // Check if the email already exists
+        const emailExists = registeredUsers.some(user => user.email === email);
+        if (emailExists) {
+            return { success: false, message: 'Email already exists. Please login.' };
+        }
+
+        const newUser = { email, password };
+        setRegisteredUsers(prevUsers => [...prevUsers, newUser]);
+        return { success: true, message: 'Signup Successful!' };
+    };
+
+    const toggleMenu = () => {
+        setIsMenuOpen(!isMenuOpen);
+    };
+
+    const addToCart = (product) => {
+        dispatch({ type: 'ADD_ITEM', payload: product });
+    };
+
+    // New functions for cart management
+    const updateQuantity = (id, quantity) => {
+        dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
+    };
+
+    const removeFromCart = (id) => {
+        dispatch({ type: 'REMOVE_ITEM', payload: { id } });
+    };
+
+    const clearCart = () => {
+        dispatch({ type: 'CLEAR_CART' });
+    };
+
+    const getCartCount = () => {
+        return cartItems.reduce((total, item) => total + item.quantity, 0);
+    };
+
+    const contextValue = {
+        isMenuOpen,
+        toggleMenu,
+        cartItems,
+        addToCart,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+        getCartCount,
+        // Added authentication states and functions
+        isLoggedIn,
+        setIsLoggedIn,
+        registeredUsers,
+        registerUser,
+        // --- Added new filter states and setters to the context value ---
+        selectedAvailability,
+        setSelectedAvailability,
+        selectedTags,
+        setSelectedTags,
+        selectedColors,
+        setSelectedColors,
+        selectedPlatings,
+        setSelectedPlatings,
+        // --- End of new filter additions ---
+    };
+
+    return (
+        <AppContext.Provider value={contextValue}>
+            {children}
+        </AppContext.Provider>
+    );
+};
+
+export const useAppContext = () => {
+    return useContext(AppContext);
+};
