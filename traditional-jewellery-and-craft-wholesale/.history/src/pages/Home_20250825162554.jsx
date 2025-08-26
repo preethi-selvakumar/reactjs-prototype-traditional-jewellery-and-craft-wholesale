@@ -1,1 +1,0 @@
-ManekRatna.jsx
